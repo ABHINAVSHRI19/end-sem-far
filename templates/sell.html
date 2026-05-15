@@ -351,24 +351,24 @@
             const profit = expectedRevenue - totalCost;
             
             if (expectedRevenue > 0) {
-                const margin = ((profit / expectedRevenue) * 100).toFixed(2);
+                const margin = expectedRevenue !== 0 ? ((profit / expectedRevenue) * 100).toFixed(2) : 0;
                 const isProfit = profit >= 0;
                 
                 document.getElementById('profitResult').innerHTML = `
                     <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                        <span>Total Revenue:</span> <strong>₹${expectedRevenue.toLocaleString()}</strong>
+                        <span>Total Revenue:</span> <strong>₹${expectedRevenue.toLocaleString(undefined, {maximumFractionDigits:2})}</strong>
                     </div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                        <span>Total Cost:</span> <strong style="color: var(--error-red);">₹${totalCost.toLocaleString()}</strong>
+                        <span>Total Cost:</span> <strong style="color: var(--error-red);">₹${totalCost.toLocaleString(undefined, {maximumFractionDigits:2})}</strong>
                     </div>
                     <div style="display: flex; justify-content: space-between; border-top: 1px solid #ccc; padding-top: 0.5rem;">
                         <span>Estimated Profit:</span> 
                         <strong style="color: ${isProfit ? 'var(--primary-green)' : 'var(--error-red)'};">
-                            ₹${profit.toLocaleString()}
+                            ₹${profit.toLocaleString(undefined, {maximumFractionDigits:2})}
                         </strong>
                     </div>
                     <div style="margin-top: 0.5rem; text-align: right;">
-                        <span class="badge ${isProfit ? 'success' : 'error'}">Margin: ${margin}%</span>
+                        <span class="badge ${isProfit ? 'success' : 'error'}">Margin: ${isNaN(margin) ? 0 : margin}%</span>
                     </div>
                 `;
             } else {
