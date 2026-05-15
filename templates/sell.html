@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Your Crop - Farm2Market</title>
+    <meta name="description" content="List your crops and connect directly with buyers without middlemen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <span id="logoText">Farm2Market</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" id="navHome">Home</a></li>
+                    <li><a href="/prices" id="navPrices">Prices</a></li>
+                    <li><a href="/sell" class="active" id="navSell">Sell Crop</a></li>
+                    <li><a href="/buy" id="navBuy">Buy from Farmers</a></li>
+                    <li><a href="/admin" id="navAdmin">Admin</a></li>
+                </ul>
+                <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">
+                    हिंदी
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title" id="sellPageTitle">List Your Crop for Sale</h1>
+                <p class="section-subtitle" id="sellPageSubtitle">Reach buyers directly and get fair prices for your
+                    produce</p>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="grid grid-3" style="margin-bottom: 3rem;">
+                <div class="card"
+                    style="background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">💰</div>
+                    <h3 style="color: white;">Fair Prices</h3>
+                    <p>Get the best market rates directly from buyers</p>
+                </div>
+                <div class="card"
+                    style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white; text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🤝</div>
+                    <h3 style="color: white;">Direct Contact</h3>
+                    <p>Buyers will call you directly on your phone</p>
+                </div>
+                <div class="card"
+                    style="background: linear-gradient(135deg, #3498db, #2980b9); color: white; text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
+                    <h3 style="color: white;">Quick & Easy</h3>
+                    <p>List your crop in just 2 minutes</p>
+                </div>
+            </div>
+
+            <!-- Listing Form -->
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <div class="card-header">
+                    📝 Fill in Your Crop Details
+                </div>
+                <form id="sellForm">
+                    <div class="form-group">
+                        <label class="form-label" id="farmerNameLabel">
+                            Farmer Name <span style="color: red;">*</span>
+                        </label>
+                        <input type="text" id="farmerName" class="form-input" placeholder="Enter your full name"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="cropNameLabel">
+                            Crop Name <span style="color: red;">*</span>
+                        </label>
+                        <select id="cropSelect" class="form-select" required>
+                            <option value="">-- Select Crop --</option>
+                        </select>
+                        <input type="text" id="cropNameInput" class="form-input"
+                            placeholder="Or enter crop name manually" style="margin-top: 1rem;">
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label" id="quantityLabel">
+                                Quantity <span style="color: red;">*</span>
+                            </label>
+                            <input type="number" id="quantity" class="form-input" placeholder="Enter quantity" min="1"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" id="quantityUnitLabel">
+                                Unit <span style="color: red;">*</span>
+                            </label>
+                            <select id="quantityUnit" class="form-select" required>
+                                <option value="kg">Kilograms (kg / किलोग्राम)</option>
+                                <option value="quintal">Quintal (क्विंटल)</option>
+                                <option value="ton">Ton (टन)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="expectedPriceLabel">
+                            Expected Price (per kg) <span style="color: red;">*</span>
+                        </label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="number" id="expectedPrice" class="form-input"
+                                placeholder="Enter your expected price" min="1" step="0.01" required style="flex: 1;">
+                            <button type="button" class="btn btn-secondary" onclick="predictPrice()" id="predictBtn">
+                                🤖 Predict Price
+                            </button>
+                        </div>
+                        <div id="priceHelper"
+                            style="margin-top: 0.5rem; font-size: 1rem; color: var(--text-secondary);">
+                            <!-- Price suggestions will appear here -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="locationLabel">
+                            Location <span style="color: red;">*</span>
+                        </label>
+                        <input type="text" id="location" class="form-input" placeholder="Village, District, State"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="phoneNumberLabel">
+                            Phone Number <span style="color: red;">*</span>
+                        </label>
+                        <input type="tel" id="phone" class="form-input" placeholder="10-digit mobile number"
+                            pattern="[6-9][0-9]{9}" maxlength="10" required>
+                        <small style="color: var(--text-secondary);">
+                            Buyers will contact you on this number
+                        </small>
+                    </div>
+
+                    <!-- Profit Calculator Toggle -->
+                    <div style="margin: 1rem 0; padding: 1rem; background: var(--bg-light); border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="document.getElementById('profitCalcDiv').classList.toggle('hidden')">
+                            <h4 style="margin: 0; color: var(--primary-green);" id="profitCalcTitle">📊 Profit Calculator (Optional)</h4>
+                            <span>▼</span>
+                        </div>
+                        <div id="profitCalcDiv" class="hidden" style="margin-top: 1rem;">
+                            <div class="grid grid-2">
+                                <div class="form-group mb-2">
+                                    <label class="form-label" id="investmentLabel">Investment Cost (₹)</label>
+                                    <input type="number" id="pcInvestment" class="form-input" value="0" oninput="calculateProfit()">
+                                </div>
+                                <div class="form-group mb-2">
+                                    <label class="form-label" id="fertilizerLabel">Fertilizer Cost (₹)</label>
+                                    <input type="number" id="pcFertilizer" class="form-input" value="0" oninput="calculateProfit()">
+                                </div>
+                                <div class="form-group mb-2">
+                                    <label class="form-label" id="laborLabel">Labor Cost (₹)</label>
+                                    <input type="number" id="pcLabor" class="form-input" value="0" oninput="calculateProfit()">
+                                </div>
+                                <div class="form-group mb-2">
+                                    <label class="form-label" id="transportLabel">Transport Cost (₹)</label>
+                                    <input type="number" id="pcTransport" class="form-input" value="0" oninput="calculateProfit()">
+                                </div>
+                            </div>
+                            <div id="profitResult" style="margin-top: 1rem; padding: 1rem; border: 1px dashed var(--primary-green); border-radius: 8px;">
+                                Enter expected price and costs to calculate profit.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-large btn-block" id="submitBtn">
+                        ✅ Submit Listing
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p id="footerText">&copy; 2026 Farm2Market. Empowering Farmers. Connecting Communities.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let crops = [];
+
+        // Load available crops
+        async function loadCrops() {
+            try {
+                const response = await fetch('/api/crops');
+                crops = await response.json();
+
+                const select = document.getElementById('cropSelect');
+                crops.forEach(crop => {
+                    const option = document.createElement('option');
+                    option.value = crop.crop_name;
+                    option.textContent = `${crop.crop_name} (${crop.crop_name_hindi})`;
+                    option.dataset.localRate = crop.local_rate;
+                    option.dataset.commercialRate = crop.commercial_rate;
+                    option.dataset.industrialRate = crop.industrial_rate;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading crops:', error);
+            }
+        }
+
+        // Show price suggestions
+        document.getElementById('cropSelect').addEventListener('change', function () {
+            const selected = this.options[this.selectedIndex];
+            if (selected.value) {
+                const localRate = selected.dataset.localRate;
+                const commercialRate = selected.dataset.commercialRate;
+                const industrialRate = selected.dataset.industrialRate;
+
+                document.getElementById('priceHelper').innerHTML = `
+                    <strong>${currentLang === 'en' ? 'Market rates for this crop:' : 'इस फसल के लिए बाजार दरें:'}</strong><br>
+                    ${currentLang === 'en' ? 'Local' : 'स्थानीय'}: ₹${localRate}/kg | 
+                    ${currentLang === 'en' ? 'Commercial' : 'व्यापारिक'}: ₹${commercialRate}/kg | 
+                    ${currentLang === 'en' ? 'Industrial' : 'औद्योगिक'}: ₹${industrialRate}/kg
+                `;
+            } else {
+                document.getElementById('priceHelper').innerHTML = '';
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('sellForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = currentLang === 'en' ? '⏳ Submitting...' : '⏳ जमा हो रहा है...';
+
+            // Get form data
+            const cropName = document.getElementById('cropSelect').value ||
+                document.getElementById('cropNameInput').value;
+
+            const formData = {
+                farmer_name: document.getElementById('farmerName').value,
+                crop_name: cropName,
+                quantity: parseFloat(document.getElementById('quantity').value),
+                quantity_unit: document.getElementById('quantityUnit').value,
+                expected_price: parseFloat(document.getElementById('expectedPrice').value),
+                location: document.getElementById('location').value,
+                phone: document.getElementById('phone').value
+            };
+
+            // Validate phone
+            if (!validatePhone(formData.phone)) {
+                showAlert(
+                    currentLang === 'en'
+                        ? 'Please enter a valid 10-digit phone number starting with 6-9'
+                        : 'कृपया 6-9 से शुरू होने वाला 10 अंकों का मान्य फोन नंबर दर्ज करें',
+                    'error'
+                );
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+                return;
+            }
+
+            // Unit Bug Fix & Validation Threshold
+            const totalValue = formData.quantity * formData.expected_price;
+            if (formData.quantity_unit === 'kg' && totalValue > 50000) {
+                const proceed = confirm(`Warning: You entered ${formData.quantity} kg with total value of ₹${totalValue}. Did you mean Tons or Quintals? Click OK to proceed anyway.`);
+                if (!proceed) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch('/api/listings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(
+                        translations[currentLang].listingSuccess,
+                        'success'
+                    );
+
+                    // Reset form
+                    document.getElementById('sellForm').reset();
+                    document.getElementById('priceHelper').innerHTML = '';
+
+                    // Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    throw new Error('Failed to submit listing');
+                }
+            } catch (error) {
+                console.error('Error submitting listing:', error);
+                showAlert(
+                    translations[currentLang].listingError,
+                    'error'
+                );
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+
+        function validatePhone(phone) {
+            const phoneRegex = /^[6-9]\d{9}$/;
+            return phoneRegex.test(phone);
+        }
+
+        // Run calculator when quantity or price changes
+        document.getElementById('quantity').addEventListener('input', calculateProfit);
+        document.getElementById('quantityUnit').addEventListener('change', calculateProfit);
+        document.getElementById('expectedPrice').addEventListener('input', calculateProfit);
+
+        function calculateProfit() {
+            const quantity = parseFloat(document.getElementById('quantity').value) || 0;
+            const price = parseFloat(document.getElementById('expectedPrice').value) || 0;
+            const unit = document.getElementById('quantityUnit').value;
+            
+            let totalKg = quantity;
+            if (unit === 'quintal') totalKg = quantity * 100;
+            if (unit === 'ton') totalKg = quantity * 1000;
+            
+            const expectedRevenue = totalKg * price;
+            
+            const investment = parseFloat(document.getElementById('pcInvestment').value) || 0;
+            const fertilizer = parseFloat(document.getElementById('pcFertilizer').value) || 0;
+            const labor = parseFloat(document.getElementById('pcLabor').value) || 0;
+            const transport = parseFloat(document.getElementById('pcTransport').value) || 0;
+            
+            const totalCost = investment + fertilizer + labor + transport;
+            const profit = expectedRevenue - totalCost;
+            
+            if (expectedRevenue > 0) {
+                const margin = ((profit / expectedRevenue) * 100).toFixed(2);
+                const isProfit = profit >= 0;
+                
+                document.getElementById('profitResult').innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Total Revenue:</span> <strong>₹${expectedRevenue.toLocaleString()}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Total Cost:</span> <strong style="color: var(--error-red);">₹${totalCost.toLocaleString()}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid #ccc; padding-top: 0.5rem;">
+                        <span>Estimated Profit:</span> 
+                        <strong style="color: ${isProfit ? 'var(--primary-green)' : 'var(--error-red)'};">
+                            ₹${profit.toLocaleString()}
+                        </strong>
+                    </div>
+                    <div style="margin-top: 0.5rem; text-align: right;">
+                        <span class="badge ${isProfit ? 'success' : 'error'}">Margin: ${margin}%</span>
+                    </div>
+                `;
+            } else {
+                document.getElementById('profitResult').innerHTML = 'Enter valid quantity and price to calculate.';
+            }
+        }
+
+        async function predictPrice() {
+            const select = document.getElementById('cropSelect');
+            if (!select.value) {
+                showAlert('Please select a crop first', 'error');
+                return;
+            }
+            
+            const selectedOption = select.options[select.selectedIndex];
+            // Match crop name to id based on crops list
+            const cropObj = crops.find(c => c.crop_name === selectedOption.value);
+            
+            if (cropObj) {
+                try {
+                    const btn = document.getElementById('predictBtn');
+                    btn.textContent = '⏳...';
+                    const res = await fetch(`/api/predictions/${cropObj.id}`);
+                    const data = await res.json();
+                    document.getElementById('expectedPrice').value = data.predicted_price;
+                    showAlert(`AI Predicted Price: ₹${data.predicted_price}/kg based on trends!`, 'success');
+                } catch (e) {
+                    showAlert('Error predicting price', 'error');
+                } finally {
+                    document.getElementById('predictBtn').textContent = '🤖 Predict Price';
+                }
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} fade-in`;
+            alertDiv.textContent = message;
+
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Load crops on page load
+        loadCrops();
+
+        // Update form labels on language change
+        const originalToggle = toggleLanguage;
+        toggleLanguage = function () {
+            originalToggle();
+
+            // Update form labels
+            document.getElementById('farmerNameLabel').innerHTML =
+                `${translations[currentLang].farmerName} <span style="color: red;">*</span>`;
+            document.getElementById('cropNameLabel').innerHTML =
+                `${translations[currentLang].cropName} <span style="color: red;">*</span>`;
+            document.getElementById('quantityLabel').innerHTML =
+                `${translations[currentLang].quantity} <span style="color: red;">*</span>`;
+            document.getElementById('quantityUnitLabel').innerHTML =
+                `${translations[currentLang].quantityUnit} <span style="color: red;">*</span>`;
+            document.getElementById('expectedPriceLabel').innerHTML =
+                `${translations[currentLang].expectedPrice} <span style="color: red;">*</span>`;
+            document.getElementById('locationLabel').innerHTML =
+                `${translations[currentLang].location} <span style="color: red;">*</span>`;
+            document.getElementById('phoneNumberLabel').innerHTML =
+                `${translations[currentLang].phoneNumber} <span style="color: red;">*</span>`;
+
+            // Update placeholders
+            document.getElementById('farmerName').placeholder = translations[currentLang].farmerNamePlaceholder;
+            document.getElementById('cropNameInput').placeholder = translations[currentLang].cropNamePlaceholder;
+            document.getElementById('quantity').placeholder = translations[currentLang].quantityPlaceholder;
+            document.getElementById('expectedPrice').placeholder = translations[currentLang].expectedPricePlaceholder;
+            document.getElementById('location').placeholder = translations[currentLang].locationPlaceholder;
+            document.getElementById('phone').placeholder = translations[currentLang].phonePlaceholder;
+        };
+    </script>
+</body>
+
+</html>

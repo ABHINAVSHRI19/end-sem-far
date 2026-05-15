@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Prices - Farm2Market</title>
+    <meta name="description"
+        content="View live crop prices across local market, commercial trader, and industrial buyer categories">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <span id="logoText">Farm2Market</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" id="navHome">Home</a></li>
+                    <li><a href="/prices" class="active" id="navPrices">Prices</a></li>
+                    <li><a href="/sell" id="navSell">Sell Crop</a></li>
+                    <li><a href="/buy" id="navBuy">Buy from Farmers</a></li>
+                    <li><a href="/admin" id="navAdmin">Admin</a></li>
+                </ul>
+                <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">
+                    हिंदी
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title" id="pricesPageTitle">All Crop Prices</h1>
+                <p class="section-subtitle" id="pricesPageSubtitle">Live market rates updated daily</p>
+            </div>
+
+            <!-- Smart Crop Suggestions -->
+            <div class="card" style="margin-bottom: 2rem; background: var(--bg-light); border-left: 4px solid var(--primary-green);">
+                <h3 style="margin-bottom: 1rem;" id="smartSuggestionsTitle">🤖 Smart Crop Recommendations</h3>
+                <div class="grid grid-4" style="gap: 1rem; align-items: end;">
+                    <div class="form-group mb-0">
+                        <label class="form-label" id="seasonLabel">Season</label>
+                        <select id="recSeason" class="form-select">
+                            <option value="Rabi">Rabi (Winter)</option>
+                            <option value="Kharif">Kharif (Monsoon)</option>
+                            <option value="Zaid">Zaid (Summer)</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label" id="soilTypeLabel">Soil Type</label>
+                        <select id="recSoil" class="form-select">
+                            <option value="Loamy">Loamy</option>
+                            <option value="Clay">Clay</option>
+                            <option value="Sandy">Sandy</option>
+                            <option value="Black">Black</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label" id="tempLabel">Avg Temp (°C)</label>
+                        <input type="number" id="recTemp" class="form-input" value="25">
+                    </div>
+                    <button class="btn btn-success" onclick="getRecommendations()" id="getRecBtn">Get Ideas</button>
+                </div>
+                <div id="recommendationResults" style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 1rem;"></div>
+            </div>
+
+            <!-- Search, Filter and Sort -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="grid grid-2">
+                    <div class="form-group mb-0">
+                        <label class="form-label">Search Crops</label>
+                        <input type="text" id="searchInput" class="form-input" placeholder="Search crops..." oninput="handleSearch()">
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label">Sort By</label>
+                        <select id="sortSelect" class="form-select" onchange="filterCrops()">
+                            <option value="newest">A-Z</option>
+                            <option value="price_low">Price: Low to High</option>
+                            <option value="price_high">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Conversion Info -->
+            <div class="card"
+                style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">📊 Price Conversion Guide</h3>
+                <div class="grid grid-3" style="gap: 1rem;">
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;">
+                        <strong>1 Quintal (क्विंटल)</strong><br>= 100 kg
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;">
+                        <strong>1 Ton (टन)</strong><br>= 1000 kg
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;">
+                        <strong>1 Ton</strong><br>= 10 Quintals
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crops Grid -->
+            <div class="grid grid-2" id="cropsGrid">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p id="footerText">&copy; 2026 Farm2Market. Empowering Farmers. Connecting Communities.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let allCrops = [];
+
+        async function loadCrops() {
+            try {
+                const response = await fetch('/api/crops');
+                allCrops = await response.json();
+                displayCrops(allCrops);
+            } catch (error) {
+                console.error('Error loading crops:', error);
+                document.getElementById('cropsGrid').innerHTML =
+                    '<p class="text-center" style="grid-column: 1/-1;">Unable to load prices. Please refresh the page.</p>';
+            }
+        }
+
+        function displayCrops(crops) {
+            const grid = document.getElementById('cropsGrid');
+            grid.innerHTML = '';
+
+            if (crops.length === 0) {
+                grid.innerHTML = '<p class="text-center" style="grid-column: 1/-1;">No crops found.</p>';
+                return;
+            }
+
+            crops.forEach(crop => {
+                const card = createDetailedPriceCard(crop);
+                grid.appendChild(card);
+            });
+        }
+
+        function createDetailedPriceCard(crop) {
+            const card = document.createElement('div');
+            card.className = 'price-card fade-in';
+
+            // Calculate prices for quintal and ton
+            const localPerQuintal = (crop.local_rate * 100).toFixed(2);
+            const localPerTon = (crop.local_rate * 1000).toFixed(2);
+
+            const commercialPerQuintal = (crop.commercial_rate * 100).toFixed(2);
+            const commercialPerTon = (crop.commercial_rate * 1000).toFixed(2);
+
+            const industrialPerQuintal = (crop.industrial_rate * 100).toFixed(2);
+            const industrialPerTon = (crop.industrial_rate * 1000).toFixed(2);
+
+            card.innerHTML = `
+                <div class="price-card-header">
+                    <div>
+                        <div class="crop-name">${crop.crop_name}</div>
+                        <div class="crop-name-hindi">${crop.crop_name_hindi || ''}</div>
+                    </div>
+                    <div style="font-size: 2.5rem;">🌾</div>
+                </div>
+                
+                <div class="price-grid">
+                    <!-- Local Market -->
+                    <div class="price-item">
+                        <div class="price-label">${currentLang === 'en' ? 'Local Market' : 'स्थानीय बाज़ार'}</div>
+                        <div class="price-value">₹${crop.local_rate}<span class="price-unit">/kg</span></div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            ₹${localPerQuintal}/${currentLang === 'en' ? 'quintal' : 'क्विंटल'}<br>
+                            ₹${localPerTon}/${currentLang === 'en' ? 'ton' : 'टन'}
+                        </div>
+                    </div>
+                    
+                    <!-- Commercial Trader -->
+                    <div class="price-item">
+                        <div class="price-label">${currentLang === 'en' ? 'Commercial Trader' : 'व्यापारिक दर'}</div>
+                        <div class="price-value">₹${crop.commercial_rate}<span class="price-unit">/kg</span></div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            ₹${commercialPerQuintal}/${currentLang === 'en' ? 'quintal' : 'क्विंटल'}<br>
+                            ₹${commercialPerTon}/${currentLang === 'en' ? 'ton' : 'टन'}
+                        </div>
+                    </div>
+                    
+                    <!-- Industrial Buyer -->
+                    <div class="price-item">
+                        <div class="price-label">${currentLang === 'en' ? 'Industrial Buyer' : 'औद्योगिक दर'}</div>
+                        <div class="price-value">₹${crop.industrial_rate}<span class="price-unit">/kg</span></div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            ₹${industrialPerQuintal}/${currentLang === 'en' ? 'quintal' : 'क्विंटल'}<br>
+                            ₹${industrialPerTon}/${currentLang === 'en' ? 'ton' : 'टन'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong>⭐ Rate this crop</strong>
+                        <span id="ratingDisplay_${crop.id}" style="font-size: 0.9rem; color: var(--text-secondary);">Loading...</span>
+                    </div>
+                    <div style="font-size: 1.5rem; cursor: pointer; color: #ddd;" id="starContainer_${crop.id}">
+                        <span onclick="submitRating(${crop.id}, 1)">★</span>
+                        <span onclick="submitRating(${crop.id}, 2)">★</span>
+                        <span onclick="submitRating(${crop.id}, 3)">★</span>
+                        <span onclick="submitRating(${crop.id}, 4)">★</span>
+                        <span onclick="submitRating(${crop.id}, 5)">★</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                    ${currentLang === 'en' ? 'Last updated' : 'अंतिम अपडेट'}: ${formatDate(crop.last_updated)}
+                </div>
+            `;
+            
+            // Fetch ratings asynchronously
+            fetchRatings(crop.id);
+
+            return card;
+        }
+
+        function filterCrops() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const sortBy = document.getElementById('sortSelect').value;
+
+            // Sync URL parameters
+            const url = new URL(window.location);
+            if (searchTerm) url.searchParams.set('q', searchTerm);
+            else url.searchParams.delete('q');
+            url.searchParams.set('sort', sortBy);
+            window.history.replaceState({}, '', url);
+
+            let filtered = allCrops.filter(crop => {
+                return crop.crop_name.toLowerCase().includes(searchTerm) ||
+                    (crop.crop_name_hindi && crop.crop_name_hindi.includes(searchTerm));
+            });
+
+            if (sortBy === 'price_low') {
+                filtered.sort((a, b) => a.local_rate - b.local_rate);
+            } else if (sortBy === 'price_high') {
+                filtered.sort((a, b) => b.local_rate - a.local_rate);
+            } else {
+                filtered.sort((a, b) => a.crop_name.localeCompare(b.crop_name));
+            }
+
+            displayCrops(filtered);
+        }
+
+        let searchTimeout;
+        function handleSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterCrops();
+            }, 300);
+        }
+
+        async function fetchRatings(cropId) {
+            try {
+                const res = await fetch(`/api/ratings/${cropId}`);
+                const data = await res.json();
+                document.getElementById(`ratingDisplay_${cropId}`).innerText = 
+                    `${data.average} / 5 (${data.total} reviews)`;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function submitRating(cropId, rating) {
+            try {
+                // simple visual feedback
+                const stars = document.getElementById(`starContainer_${cropId}`).children;
+                for(let i=0; i<5; i++) {
+                    stars[i].style.color = i < rating ? '#f1c40f' : '#ddd';
+                }
+                
+                await fetch(`/api/ratings/${cropId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ rating, user_id: 'user_' + Math.random().toString(36).substring(7) })
+                });
+                
+                // refresh rating text
+                fetchRatings(cropId);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function getRecommendations() {
+            const btn = event.target;
+            btn.textContent = '⏳...';
+            try {
+                const res = await fetch('/api/recommend-crop', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        season: document.getElementById('recSeason').value,
+                        soil_type: document.getElementById('recSoil').value,
+                        temperature: document.getElementById('recTemp').value
+                    })
+                });
+                const data = await res.json();
+                
+                const container = document.getElementById('recommendationResults');
+                container.innerHTML = '';
+                
+                if (data.recommendations.length === 0) {
+                    container.innerHTML = '<p>No specific recommendations for these conditions.</p>';
+                } else {
+                    data.recommendations.forEach(r => {
+                        container.innerHTML += `
+                            <div style="background: white; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); flex: 1; min-width: 200px;">
+                                <h4 style="margin: 0 0 0.5rem 0; color: var(--primary-green);">${r.crop_name}</h4>
+                                <span class="badge success">${r.confidence}% Match</span>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">${r.reason}</p>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                btn.textContent = 'Get Ideas';
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return date.toLocaleDateString(currentLang === 'en' ? 'en-IN' : 'hi-IN', options);
+        }
+
+        // Initialize from URL params if present
+        function initFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const q = urlParams.get('q');
+            const sort = urlParams.get('sort');
+            
+            if (q) document.getElementById('searchInput').value = q;
+            if (sort) document.getElementById('sortSelect').value = sort;
+        }
+
+        // Load crops on page load
+        initFromUrl();
+        loadCrops().then(() => {
+            if (document.getElementById('searchInput').value || document.getElementById('sortSelect').value !== 'newest') {
+                filterCrops();
+            }
+        });
+
+        // Update search placeholder on language change
+        const originalToggle = toggleLanguage;
+        toggleLanguage = function () {
+            originalToggle();
+            document.getElementById('searchInput').placeholder =
+                translations[currentLang].searchPlaceholder;
+            displayCrops(allCrops);
+        };
+    </script>
+</body>
+
+</html>

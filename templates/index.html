@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm2Market - Direct Farmer to Buyer Platform</title>
+    <meta name="description" content="Farm2Market helps farmers sell directly to buyers without middlemen. Get fair prices for your crops.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <span id="logoText">Farm2Market</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" class="active" id="navHome">Home</a></li>
+                    <li><a href="/prices" id="navPrices">Prices</a></li>
+                    <li><a href="/sell" id="navSell">Sell Crop</a></li>
+                    <li><a href="/buy" id="navBuy">Buy from Farmers</a></li>
+                    <li><a href="/admin" id="navAdmin">Admin</a></li>
+                </ul>
+                <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">
+                    हिंदी
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 id="heroTitle">Welcome to Farm2Market</h1>
+                <p id="heroSubtitle">Connect Directly with Buyers. Get Fair Prices. Remove Middlemen.</p>
+                <div class="btn-group">
+                    <a href="/sell" class="btn btn-primary btn-large" id="heroSellBtn">
+                        🌱 Sell Your Crop
+                    </a>
+                    <a href="/buy" class="btn btn-secondary btn-large" id="heroBuyBtn">
+                        🛒 Buy Fresh from Farmers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Smart Crop Suggestions -->
+    <section class="section" style="background: var(--bg-light); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="smartSuggestionsTitle">🤖 AI Smart Crop Suggestions</h2>
+                <p class="section-subtitle" id="smartSuggestionsSubtitle">Get instant, data-driven crop recommendations for your farm's unique conditions.</p>
+            </div>
+            <div class="card" style="border-left: 4px solid var(--primary-green);">
+                <div class="grid grid-4" style="gap: 1rem; align-items: end;">
+                    <div class="form-group mb-0">
+                        <label class="form-label" id="seasonLabel">Season</label>
+                        <select id="homeRecSeason" class="form-select">
+                            <option value="Rabi">Rabi (Winter)</option>
+                            <option value="Kharif">Kharif (Monsoon)</option>
+                            <option value="Zaid">Zaid (Summer)</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label" id="soilTypeLabel">Soil Type</label>
+                        <select id="homeRecSoil" class="form-select">
+                            <option value="Loamy">Loamy</option>
+                            <option value="Clay">Clay</option>
+                            <option value="Sandy">Sandy</option>
+                            <option value="Black">Black</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label" id="tempLabel">Avg Temp (°C)</label>
+                        <input type="number" id="homeRecTemp" class="form-input" value="25">
+                    </div>
+                    <button class="btn btn-success" onclick="getHomeRecommendations()" id="getRecBtn">Get AI Recommendations</button>
+                </div>
+                <div id="homeRecommendationResults" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">10+</div>
+                    <div class="stat-label" id="statCrops">Crops Listed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="farmerCount">0</div>
+                    <div class="stat-label" id="statFarmers">Active Farmers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label" id="statDirect">Direct Connection</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">₹</div>
+                    <div class="stat-label" id="statFair">Fair Prices</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Today's Top Prices -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="todayPricesTitle">Today's Crop Prices</h2>
+                <p class="section-subtitle" id="todayPricesSubtitle">Updated market rates across different categories</p>
+            </div>
+            <div class="grid grid-3" id="topCropsGrid">
+                <!-- Dynamic content loaded via JavaScript -->
+                <div class="spinner"></div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="/prices" class="btn btn-primary" id="viewAllPricesBtn">
+                    View All Crop Prices →
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Farmers Section -->
+    <section class="section" style="background: white;">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="featuredFarmersTitle">Featured Farmer Listings</h2>
+                <p class="section-subtitle" id="featuredFarmersSubtitle">Fresh crops available directly from farmers</p>
+            </div>
+            <div class="grid grid-2" id="featuredListingsGrid">
+                <!-- Dynamic content loaded via JavaScript -->
+                <div class="spinner"></div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="/buy" class="btn btn-success" id="viewAllListingsBtn">
+                    View All Listings →
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title" id="howItWorksTitle">How It Works</h2>
+                <p class="section-subtitle" id="howItWorksSubtitle">Simple steps to connect farmers and buyers</p>
+            </div>
+            <div class="grid grid-3">
+                <div class="card">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📊</div>
+                    <h3 class="text-center" id="step1Title">Check Prices</h3>
+                    <p class="text-center" id="step1Desc">View real-time market rates for all crops across different buyer categories</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📝</div>
+                    <h3 class="text-center" id="step2Title">List Your Crop</h3>
+                    <p class="text-center" id="step2Desc">Farmers can easily list their crops with quantity, price, and location</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🤝</div>
+                    <h3 class="text-center" id="step3Title">Connect Directly</h3>
+                    <p class="text-center" id="step3Desc">Buyers contact farmers directly - no middlemen, no extra charges</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p id="footerText">&copy; 2026 Farm2Market. Empowering Farmers. Connecting Communities.</p>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // AI Recommendations
+        async function getHomeRecommendations() {
+            const btn = document.getElementById('homeRecBtn');
+            btn.textContent = '⏳ Analyzing...';
+            try {
+                const res = await fetch('/api/recommend-crop', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        season: document.getElementById('homeRecSeason').value,
+                        soil_type: document.getElementById('homeRecSoil').value,
+                        temperature: document.getElementById('homeRecTemp').value
+                    })
+                });
+                const data = await res.json();
+                
+                const container = document.getElementById('homeRecommendationResults');
+                container.innerHTML = '';
+                
+                if (!data.recommendations || data.recommendations.length === 0) {
+                    container.innerHTML = '<p>No specific recommendations found.</p>';
+                } else {
+                    data.recommendations.forEach(r => {
+                        container.innerHTML += `
+                            <div style="background: white; padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); flex: 1; min-width: 250px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                                <h4 style="margin: 0 0 0.5rem 0; color: var(--primary-green); font-size: 1.2rem;">${r.crop_name}</h4>
+                                <span class="badge success" style="margin-bottom: 0.5rem; display: inline-block;">${r.confidence}% Match</span>
+                                <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;">${r.reason}</p>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById('homeRecommendationResults').innerHTML = '<p style="color:red;">Error fetching recommendations.</p>';
+            } finally {
+                btn.textContent = 'Get AI Recommendations';
+            }
+        }
+
+        // Load top 6 crops
+        async function loadTopCrops() {
+            try {
+                const response = await fetch('/api/crops');
+                const crops = await response.json();
+                
+                const grid = document.getElementById('topCropsGrid');
+                grid.innerHTML = '';
+                
+                // Show only first 6 crops
+                const topCrops = crops.slice(0, 6);
+                
+                topCrops.forEach(crop => {
+                    const card = createPriceCard(crop);
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading crops:', error);
+                document.getElementById('topCropsGrid').innerHTML = 
+                    '<p class="text-center">Unable to load prices. Please refresh the page.</p>';
+            }
+        }
+
+        // Load featured listings
+        async function loadFeaturedListings() {
+            try {
+                const response = await fetch('/api/listings');
+                const listings = await response.json();
+                
+                const grid = document.getElementById('featuredListingsGrid');
+                grid.innerHTML = '';
+                
+                if (listings.length === 0) {
+                    grid.innerHTML = '<p class="text-center" style="grid-column: 1/-1;">No listings available yet. Be the first to list your crop!</p>';
+                    return;
+                }
+                
+                // Show only first 4 listings
+                const featured = listings.slice(0, 4);
+                
+                featured.forEach(listing => {
+                    const card = createListingCard(listing);
+                    grid.appendChild(card);
+                });
+                
+                // Update farmer count
+                document.getElementById('farmerCount').textContent = listings.length;
+            } catch (error) {
+                console.error('Error loading listings:', error);
+                document.getElementById('featuredListingsGrid').innerHTML = 
+                    '<p class="text-center">Unable to load listings. Please refresh the page.</p>';
+            }
+        }
+
+        function createPriceCard(crop) {
+            const card = document.createElement('div');
+            card.className = 'price-card fade-in';
+            
+            card.innerHTML = `
+                <div class="price-card-header">
+                    <div>
+                        <div class="crop-name">${crop.crop_name}</div>
+                        <div class="crop-name-hindi">${crop.crop_name_hindi || ''}</div>
+                    </div>
+                    <div style="font-size: 2rem;">🌾</div>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item">
+                        <div class="price-label">${currentLang === 'en' ? 'Local Market' : 'स्थानीय बाज़ार'}</div>
+                        <div class="price-value">₹${crop.local_rate}<span class="price-unit">/kg</span></div>
+                    </div>
+                    <div class="price-item">
+                        <div class="price-label">${currentLang === 'en' ? 'Commercial Trader' : 'व्यापारिक दर'}</div>
+                        <div class="price-value">₹${crop.commercial_rate}<span class="price-unit">/kg</span></div>
+                    </div>
+                    <div class="price-item">
+                        <div class="price-label">${currentLang === 'en' ? 'Industrial Buyer' : 'औद्योगिक दर'}</div>
+                        <div class="price-value">₹${crop.industrial_rate}<span class="price-unit">/kg</span></div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function createListingCard(listing) {
+            const card = document.createElement('div');
+            card.className = 'listing-card fade-in';
+            
+            card.innerHTML = `
+                <div class="listing-header">
+                    <div class="listing-crop">🌱 ${listing.crop_name}</div>
+                    <span class="listing-badge">${currentLang === 'en' ? 'Available' : 'उपलब्ध'}</span>
+                </div>
+                <div class="listing-details">
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">${currentLang === 'en' ? 'Farmer' : 'किसान'}</span>
+                        <span class="listing-detail-value">${listing.farmer_name}</span>
+                    </div>
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">${currentLang === 'en' ? 'Quantity' : 'मात्रा'}</span>
+                        <span class="listing-detail-value">${listing.quantity} ${listing.quantity_unit}</span>
+                    </div>
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">${currentLang === 'en' ? 'Price' : 'कीमत'}</span>
+                        <span class="listing-detail-value">₹${listing.expected_price}/kg</span>
+                    </div>
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">${currentLang === 'en' ? 'Location' : 'स्थान'}</span>
+                        <span class="listing-detail-value">${listing.location}</span>
+                    </div>
+                </div>
+                <div class="listing-footer">
+                    <a href="tel:${listing.phone}" class="contact-btn">
+                        📞 ${currentLang === 'en' ? 'Call Farmer' : 'किसान को कॉल करें'}
+                    </a>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Load data on page load
+        loadTopCrops();
+        loadFeaturedListings();
+    </script>
+</body>
+</html>

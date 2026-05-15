@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Farm2Market</title>
+    <meta name="description" content="Admin panel for managing Farm2Market">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <span>Farm2Market Admin</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/admin/logout" style="background: var(--error-red);">🚪 Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <div class="admin-header">
+                <h1>🛠️ Admin Dashboard</h1>
+                <p style="margin: 0; opacity: 0.9;">Manage crop prices, farmer listings, and view analytics</p>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="admin-card" style="margin-bottom: 2rem;">
+                <div class="card-header" style="border-color: var(--primary-green);">
+                    📈 Analytics Overview
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-3" style="margin-bottom: 1rem;">
+                        <div style="background: rgba(46, 204, 113, 0.1); padding: 1.5rem; border-radius: 8px; text-align: center;">
+                            <h3 style="margin-bottom: 0.5rem; color: var(--primary-green);">Total Listed Value</h3>
+                            <div id="analyticsSales" style="font-size: 2rem; font-weight: bold;">₹0</div>
+                        </div>
+                        <div style="background: rgba(52, 152, 219, 0.1); padding: 1.5rem; border-radius: 8px; text-align: center;">
+                            <h3 style="margin-bottom: 0.5rem; color: var(--accent-blue);">Active Listings</h3>
+                            <div id="analyticsActive" style="font-size: 2rem; font-weight: bold;">0</div>
+                        </div>
+                        <div style="background: rgba(243, 156, 18, 0.1); padding: 1.5rem; border-radius: 8px; text-align: center;">
+                            <h3 style="margin-bottom: 0.5rem; color: var(--secondary-orange);">Top Crop (Volume)</h3>
+                            <div id="analyticsTopCrop" style="font-size: 2rem; font-weight: bold;">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Grid -->
+            <div class="admin-grid">
+                <!-- Manage Crop Prices -->
+                <div class="admin-card">
+                    <div class="card-header" style="border-color: var(--primary-green);">
+                        💰 Manage Crop Prices
+                    </div>
+                    <div class="card-body">
+                        <table class="admin-table" id="pricesTable">
+                            <thead>
+                                <tr>
+                                    <th>Crop</th>
+                                    <th>Local (₹/kg)</th>
+                                    <th>Commercial (₹/kg)</th>
+                                    <th>Industrial (₹/kg)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">
+                                        <div class="spinner" style="margin: 1rem auto;"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Add New Crop -->
+                <div class="admin-card">
+                    <div class="card-header" style="border-color: var(--secondary-orange);">
+                        ➕ Add New Crop
+                    </div>
+                    <div class="card-body">
+                        <form id="addCropForm">
+                            <div class="form-group">
+                                <label class="form-label">Crop Name (English)</label>
+                                <input type="text" id="newCropNameEn" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Crop Name (Hindi)</label>
+                                <input type="text" id="newCropNameHi" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Local Rate (₹/kg)</label>
+                                <input type="number" id="newLocalRate" class="form-input" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Commercial Rate (₹/kg)</label>
+                                <input type="number" id="newCommercialRate" class="form-input" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Industrial Rate (₹/kg)</label>
+                                <input type="number" id="newIndustrialRate" class="form-input" step="0.01" required>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-block">
+                                ✅ Add Crop
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Farmer Listings -->
+            <div class="admin-card" style="margin-top: 2rem;">
+                <div class="card-header" style="border-color: var(--accent-blue);">
+                    📋 Manage Farmer Listings
+                </div>
+                <div class="card-body">
+                    <div style="overflow-x: auto;">
+                        <table class="admin-table" id="listingsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Farmer</th>
+                                    <th>Crop</th>
+                                    <th>Quantity</th>
+                                    <th>Price (₹/kg)</th>
+                                    <th>Location</th>
+                                    <th>Phone</th>
+                                    <th>Listed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="9" style="text-align: center;">
+                                        <div class="spinner" style="margin: 1rem auto;"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Edit Price Modal -->
+    <div id="editModal"
+        style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
+        <div class="card" style="width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <div class="card-header">
+                ✏️ Edit Crop Prices
+            </div>
+            <div class="card-body">
+                <form id="editPriceForm">
+                    <input type="hidden" id="editCropId">
+                    <div class="form-group">
+                        <label class="form-label">Crop Name</label>
+                        <input type="text" id="editCropName" class="form-input" readonly
+                            style="background: var(--bg-light);">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Local Rate (₹/kg)</label>
+                        <input type="number" id="editLocalRate" class="form-input" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Commercial Rate (₹/kg)</label>
+                        <input type="number" id="editCommercialRate" class="form-input" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Industrial Rate (₹/kg)</label>
+                        <input type="number" id="editIndustrialRate" class="form-input" step="0.01" required>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-success" style="flex: 1;">
+                            ✅ Update
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeEditModal()">
+                            ❌ Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Farm2Market. Empowering Farmers. Connecting Communities.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        let crops = [];
+        let listings = [];
+
+        // Load crop prices
+        async function loadCrops() {
+            try {
+                const response = await fetch('/api/crops');
+                crops = await response.json();
+                displayCrops();
+            } catch (error) {
+                console.error('Error loading crops:', error);
+            }
+        }
+
+        function displayCrops() {
+            const tbody = document.querySelector('#pricesTable tbody');
+            tbody.innerHTML = '';
+
+            crops.forEach(crop => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${crop.crop_name}</strong><br><small style="color: var(--text-secondary);">${crop.crop_name_hindi}</small></td>
+                    <td>₹${crop.local_rate}</td>
+                    <td>₹${crop.commercial_rate}</td>
+                    <td>₹${crop.industrial_rate}</td>
+                    <td>
+                        <button class="btn-edit" onclick="openEditModal(${crop.id})">✏️ Edit</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load farmer listings
+        async function loadListings() {
+            try {
+                const response = await fetch('/api/listings');
+                listings = await response.json();
+                displayListings();
+            } catch (error) {
+                console.error('Error loading listings:', error);
+            }
+        }
+
+        function displayListings() {
+            const tbody = document.querySelector('#listingsTable tbody');
+            tbody.innerHTML = '';
+
+            if (listings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No listings yet</td></tr>';
+                return;
+            }
+
+            listings.forEach(listing => {
+                const row = document.createElement('tr');
+                const date = new Date(listing.created_at).toLocaleDateString('en-IN');
+
+                row.innerHTML = `
+                    <td>${listing.id}</td>
+                    <td>${listing.farmer_name}</td>
+                    <td>${listing.crop_name}</td>
+                    <td>${listing.quantity} ${listing.quantity_unit}</td>
+                    <td>₹${listing.expected_price}</td>
+                    <td>${listing.location}</td>
+                    <td>${listing.phone}</td>
+                    <td>${date}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteListing(${listing.id})">🗑️ Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Add new crop
+        document.getElementById('addCropForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = {
+                crop_name: document.getElementById('newCropNameEn').value,
+                crop_name_hindi: document.getElementById('newCropNameHi').value,
+                local_rate: parseFloat(document.getElementById('newLocalRate').value),
+                commercial_rate: parseFloat(document.getElementById('newCommercialRate').value),
+                industrial_rate: parseFloat(document.getElementById('newIndustrialRate').value)
+            };
+
+            try {
+                const response = await fetch('/api/admin/add-crop', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Crop added successfully!');
+                    document.getElementById('addCropForm').reset();
+                    loadCrops();
+                } else {
+                    alert('Failed to add crop');
+                }
+            } catch (error) {
+                console.error('Error adding crop:', error);
+                alert('Error adding crop');
+            }
+        });
+
+        // Edit price modal functions
+        function openEditModal(cropId) {
+            const crop = crops.find(c => c.id === cropId);
+            if (!crop) return;
+
+            document.getElementById('editCropId').value = crop.id;
+            document.getElementById('editCropName').value = `${crop.crop_name} (${crop.crop_name_hindi})`;
+            document.getElementById('editLocalRate').value = crop.local_rate;
+            document.getElementById('editCommercialRate').value = crop.commercial_rate;
+            document.getElementById('editIndustrialRate').value = crop.industrial_rate;
+
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Update price
+        document.getElementById('editPriceForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = {
+                crop_id: parseInt(document.getElementById('editCropId').value),
+                local_rate: parseFloat(document.getElementById('editLocalRate').value),
+                commercial_rate: parseFloat(document.getElementById('editCommercialRate').value),
+                industrial_rate: parseFloat(document.getElementById('editIndustrialRate').value)
+            };
+
+            try {
+                const response = await fetch('/api/admin/update-price', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Price updated successfully!');
+                    closeEditModal();
+                    loadCrops();
+                } else {
+                    alert('Failed to update price');
+                }
+            } catch (error) {
+                console.error('Error updating price:', error);
+                alert('Error updating price');
+            }
+        });
+
+        // Delete listing
+        async function deleteListing(listingId) {
+            if (!confirm('Are you sure you want to delete this listing?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/delete-listing/${listingId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Listing deleted successfully!');
+                    loadListings();
+                } else {
+                    alert('Failed to delete listing');
+                }
+            } catch (error) {
+                console.error('Error deleting listing:', error);
+                alert('Error deleting listing');
+            }
+        }
+
+        // Load analytics
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/api/admin/analytics');
+                const data = await response.json();
+                
+                if (data.error) return;
+                
+                document.getElementById('analyticsSales').innerText = '₹' + data.totalSales.toLocaleString();
+                document.getElementById('analyticsActive').innerText = data.activeListings;
+                if (data.topCrops && data.topCrops.length > 0) {
+                    document.getElementById('analyticsTopCrop').innerText = data.topCrops[0].name;
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('editModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+
+        // Load data on page load
+        loadCrops();
+        loadListings();
+        loadAnalytics();
+    </script>
+</body>
+
+</html>

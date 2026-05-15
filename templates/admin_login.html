@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Farm2Market</title>
+    <meta name="description" content="Admin panel login for Farm2Market">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <span>Farm2Market</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Login Form -->
+    <section class="section" style="min-height: 70vh; display: flex; align-items: center;">
+        <div class="container">
+            <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🔐</div>
+                    <h1 class="section-title" id="adminLoginTitle">Admin Login</h1>
+                    <p class="section-subtitle" id="adminLoginSubtitle">Enter credentials to access admin panel</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" id="usernameLabel">
+                            Username <span style="color: red;">*</span>
+                        </label>
+                        <input type="text" id="username" class="form-input" placeholder="Enter username" required
+                            autocomplete="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" id="passwordLabel">
+                            Password <span style="color: red;">*</span>
+                        </label>
+                        <input type="password" id="password" class="form-input" placeholder="Enter password" required
+                            autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large btn-block" id="loginBtn">
+                        🔓 Login
+                    </button>
+                </form>
+
+                <div
+                    style="margin-top: 2rem; padding: 1rem; background: #e3f2fd; border-radius: 8px; text-align: center;">
+                    <small style="color: #1976d2; font-weight: 600;" id="defaultCredentials">
+                        Default: username: <strong>admin</strong>, password: <strong>admin123</strong>
+                    </small>
+                </div>
+
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <a href="/" style="color: var(--primary-green); text-decoration: none; font-weight: 600;">
+                        ← Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Farm2Market. Empowering Farmers. Connecting Communities.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('loginBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '⏳ Logging in...';
+
+            const formData = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = '/admin';
+                } else {
+                    showAlert('Invalid username or password', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Login failed. Please try again.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} fade-in`;
+            alertDiv.textContent = message;
+
+            const form = document.getElementById('loginForm');
+            form.parentElement.insertBefore(alertDiv, form);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+
+</html>

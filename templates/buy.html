@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy from Farmers - Farm2Market</title>
+    <meta name="description" content="Buy fresh crops directly from farmers without middlemen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🌾</span>
+                    <span id="logoText">Farm2Market</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" id="navHome">Home</a></li>
+                    <li><a href="/prices" id="navPrices">Prices</a></li>
+                    <li><a href="/sell" id="navSell">Sell Crop</a></li>
+                    <li><a href="/buy" class="active" id="navBuy">Buy from Farmers</a></li>
+                    <li><a href="/admin" id="navAdmin">Admin</a></li>
+                </ul>
+                <button class="language-toggle" onclick="toggleLanguage()" id="langBtn">
+                    हिंदी
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h1 class="section-title" id="buyPageTitle">Buy Fresh from Farmers</h1>
+                <p class="section-subtitle" id="buyPageSubtitle">Direct connection with farmers - no middlemen</p>
+            </div>
+
+            <!-- Benefits -->
+            <div class="grid grid-3" style="margin-bottom: 3rem;">
+                <div class="card" style="text-align: center; border-left: 4px solid #2ecc71;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">🌿</div>
+                    <h3>Fresh Produce</h3>
+                    <p>Get farm-fresh crops directly from the source</p>
+                </div>
+                <div class="card" style="text-align: center; border-left: 4px solid #f39c12;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">💵</div>
+                    <h3>Best Prices</h3>
+                    <p>Save money by removing middleman costs</p>
+                </div>
+                <div class="card" style="text-align: center; border-left: 4px solid #3498db;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">👨‍🌾</div>
+                    <h3>Support Farmers</h3>
+                    <p>Help farmers get fair prices for their hard work</p>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="grid grid-2">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Search by Crop or Location</label>
+                        <input type="text" id="searchInput" class="form-input" placeholder="e.g., Wheat, Punjab"
+                            onkeyup="filterListings()">
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="form-label">Sort By</label>
+                        <select id="sortSelect" class="form-select" onchange="sortListings()">
+                            <option value="newest">Newest First</option>
+                            <option value="price_low">Price: Low to High</option>
+                            <option value="price_high">Price: High to Low</option>
+                            <option value="quantity">Quantity: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listings Grid -->
+            <div class="grid grid-2" id="listingsGrid">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- No Results Message -->
+            <div id="noResults" class="hidden" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🔍</div>
+                <h3 id="noResultsText">No listings found</h3>
+                <p>Try adjusting your search or check back later for new listings</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p id="footerText">&copy; 2026 Farm2Market. Empowering Farmers. Connecting Communities.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let allListings = [];
+        let filteredListings = [];
+
+        async function loadListings() {
+            try {
+                const response = await fetch('/api/listings');
+                allListings = await response.json();
+                filteredListings = [...allListings];
+                displayListings(filteredListings);
+            } catch (error) {
+                console.error('Error loading listings:', error);
+                document.getElementById('listingsGrid').innerHTML =
+                    '<p class="text-center" style="grid-column: 1/-1;">Unable to load listings. Please refresh the page.</p>';
+            }
+        }
+
+        function displayListings(listings) {
+            const grid = document.getElementById('listingsGrid');
+            const noResults = document.getElementById('noResults');
+
+            grid.innerHTML = '';
+
+            if (listings.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+
+            listings.forEach(listing => {
+                const card = createBuyerListingCard(listing);
+                grid.appendChild(card);
+            });
+        }
+
+        function createBuyerListingCard(listing) {
+            const card = document.createElement('div');
+            card.className = 'listing-card fade-in';
+
+            // Calculate time ago
+            const timeAgo = getTimeAgo(listing.created_at);
+
+            card.innerHTML = `
+                <div class="listing-header">
+                    <div class="listing-crop">🌱 ${listing.crop_name}</div>
+                    <span class="listing-badge">${currentLang === 'en' ? 'Available' : 'उपलब्ध'}</span>
+                </div>
+                
+                <div class="listing-details">
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">
+                            👨‍🌾 ${currentLang === 'en' ? 'Farmer' : 'किसान'}
+                        </span>
+                        <span class="listing-detail-value">${listing.farmer_name}</span>
+                    </div>
+                    
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">
+                            📦 ${currentLang === 'en' ? 'Quantity' : 'मात्रा'}
+                        </span>
+                        <span class="listing-detail-value">
+                            ${listing.quantity} ${getUnitText(listing.quantity_unit)}
+                        </span>
+                    </div>
+                    
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">
+                            💰 ${currentLang === 'en' ? 'Price' : 'कीमत'}
+                        </span>
+                        <span class="listing-detail-value" style="color: var(--primary-green); font-size: 1.5rem;">
+                            ₹${listing.expected_price}/kg
+                        </span>
+                    </div>
+                    
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">
+                            📍 ${currentLang === 'en' ? 'Location' : 'स्थान'}
+                        </span>
+                        <span class="listing-detail-value">${listing.location}</span>
+                    </div>
+                    
+                    <div class="listing-detail-item">
+                        <span class="listing-detail-label">
+                            ⏰ ${currentLang === 'en' ? 'Listed' : 'सूचीबद्ध'}
+                        </span>
+                        <span class="listing-detail-value">${timeAgo}</span>
+                    </div>
+                </div>
+                
+                <div class="listing-footer">
+                    <a href="tel:${listing.phone}" class="contact-btn">
+                        📞 ${currentLang === 'en' ? 'Call Farmer: ' + listing.phone : 'किसान को कॉल करें: ' + listing.phone}
+                    </a>
+                </div>
+                
+                <div style="margin-top: 1rem; padding: 1rem; background: var(--bg-light); border-radius: 8px; font-size: 0.95rem;">
+                    <strong>💡 ${currentLang === 'en' ? 'Tip:' : 'सुझाव:'}</strong> 
+                    ${currentLang === 'en'
+                    ? 'Call the farmer directly to discuss quantity, quality, and delivery terms.'
+                    : 'मात्रा, गुणवत्ता और डिलीवरी की शर्तों पर चर्चा करने के लिए किसान को सीधे कॉल करें।'}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function getUnitText(unit) {
+            const units = {
+                en: {
+                    kg: 'kg',
+                    quintal: 'quintal',
+                    ton: 'ton'
+                },
+                hi: {
+                    kg: 'किग्रा',
+                    quintal: 'क्विंटल',
+                    ton: 'टन'
+                }
+            };
+            return units[currentLang][unit] || unit;
+        }
+
+        function getTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+
+            if (seconds < 60) {
+                return currentLang === 'en' ? 'Just now' : 'अभी';
+            }
+
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) {
+                return currentLang === 'en'
+                    ? `${minutes} minute${minutes > 1 ? 's' : ''} ago`
+                    : `${minutes} मिनट पहले`;
+            }
+
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) {
+                return currentLang === 'en'
+                    ? `${hours} hour${hours > 1 ? 's' : ''} ago`
+                    : `${hours} घंटे पहले`;
+            }
+
+            const days = Math.floor(hours / 24);
+            if (days < 30) {
+                return currentLang === 'en'
+                    ? `${days} day${days > 1 ? 's' : ''} ago`
+                    : `${days} दिन पहले`;
+            }
+
+            return date.toLocaleDateString(currentLang === 'en' ? 'en-IN' : 'hi-IN');
+        }
+
+        function filterListings() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredListings = allListings.filter(listing => {
+                return listing.crop_name.toLowerCase().includes(searchTerm) ||
+                    listing.location.toLowerCase().includes(searchTerm) ||
+                    listing.farmer_name.toLowerCase().includes(searchTerm);
+            });
+
+            sortListings();
+        }
+
+        function sortListings() {
+            const sortBy = document.getElementById('sortSelect').value;
+
+            switch (sortBy) {
+                case 'newest':
+                    filteredListings.sort((a, b) =>
+                        new Date(b.created_at) - new Date(a.created_at));
+                    break;
+                case 'price_low':
+                    filteredListings.sort((a, b) => a.expected_price - b.expected_price);
+                    break;
+                case 'price_high':
+                    filteredListings.sort((a, b) => b.expected_price - a.expected_price);
+                    break;
+                case 'quantity':
+                    filteredListings.sort((a, b) => b.quantity - a.quantity);
+                    break;
+            }
+
+            displayListings(filteredListings);
+        }
+
+        // Load listings on page load
+        loadListings();
+
+        // Update on language change
+        const originalToggle = toggleLanguage;
+        toggleLanguage = function () {
+            originalToggle();
+            displayListings(filteredListings);
+        };
+    </script>
+</body>
+
+</html>
